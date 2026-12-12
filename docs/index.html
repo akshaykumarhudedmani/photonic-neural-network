@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silicon Photonic Neural Processor — Thermal Crosstalk Co-Design Workbench</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090d16'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%2338bdf8'/%3E%3C/svg%3E"
+  />
+  <meta
+    name="description"
+    content="Interactive Silicon Photonic Neural Network workbench: Lumerical FDE mode solver, live Clements SVD compiler, 2D Poisson-Helmholtz thermal PDE & ITD/TCAT simulator, and optical MNIST inference."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    crossorigin="anonymous"
+  />
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    crossorigin="anonymous"
+  ></script>
+
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#overview">Skip to workbench</a>
+
+  <header class="topbar" id="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="#overview">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <span class="brand__title">SOI-220 Photonic Co-Design</span>
+        <span class="brand__tag mono">λ = 1550 nm</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#overview" class="nav__link active">Overview</a>
+        <a href="#nanophotonics" class="nav__link">FDE Physics</a>
+        <a href="#clements" class="nav__link">Clements Compiler</a>
+        <a href="#thermal" class="nav__link">Thermal PDE &amp; ITD</a>
+        <a href="#mnist" class="nav__link">Optical MNIST</a>
+        <a href="#authors" class="nav__link">Team &amp; Repo</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <a
+          class="btn btn--ghost btn--sm"
+          href="https://github.com/akshaykumarhudedmani/photonic-neural-network"
+          target="_blank"
+          rel="noopener"
+        >
+          GitHub Repo
+        </a>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================================================================
+         1. OVERVIEW & CO-DESIGN STACK
+         ================================================================ -->
+    <section id="overview" class="section hero">
+      <div class="container">
+        <div class="hero__grid">
+          <div class="hero__copy">
+            <div class="eyebrow mono">
+              <span>220 nm SOI Silicon Photonics</span>
+              <span class="sep">·</span>
+              <span>CSE + ECE Hardware-Software Co-Design</span>
+            </div>
+            <h1>Thermal Crosstalk-Aware Silicon Photonic Neural Processors</h1>
+            <p class="hero__lead">
+              Coherent optical matrix multiplication runs at the speed of light (<span class="mono">7.0 ps</span>,
+              <span class="mono">&lt;0.85 fJ/MAC</span>), but lateral heat bleed between thermo-optic micro-heaters
+              crashes uncompensated <span class="mono">16×16</span> meshes to <span class="mono">17.3%</span> accuracy.
+              This interactive workbench exposes the full physical-to-algorithmic stack: Lumerical FDE modes,
+              live Clements SVD compilation, 2D Poisson-Helmholtz PDE modeling, and real-time ITD/TCAT recovery.
+            </p>
+            <div class="hero__cta">
+              <a class="btn btn--primary" href="#clements">Launch Clements Compiler</a>
+              <a class="btn btn--secondary" href="#thermal">Simulate 120-MZI Thermal Die</a>
+              <a class="btn btn--ghost" href="assets/data/clements_mesh_4x4.s4p" download>Download .s4p</a>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="hero-kpis">
+            <div class="kpi-card">
+              <div class="kpi-card__label mono">2D PDE vs. Milanizadeh 2019</div>
+              <div class="kpi-card__value text-emerald mono" id="kpi-r2">R² = 0.9905</div>
+              <div class="kpi-card__sub">38,801-node Scipy Sparse LU fit across 25–150 µm</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label mono">10-Class MNIST (120 MZIs)</div>
+              <div class="kpi-card__value text-amber mono" id="kpi-recovery">17.3% → 70.1%</div>
+              <div class="kpi-card__sub">+52.8% recovery via Inverse Thermal Decoupling</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label mono">C-Band Matrix Fidelity</div>
+              <div class="kpi-card__value text-cyan mono" id="kpi-fidelity">99.93%</div>
+              <div class="kpi-card__sub">1530–1570 nm Touchstone S-parameter verification</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card__label mono">Gershgorin Condition Bound</div>
+              <div class="kpi-card__value text-cyan mono" id="kpi-kappa">κ(H) = 1.43</div>
+              <div class="kpi-card__sub">O(1) stable inversion up to 16×16 meshes</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 4-Layer Co-Design Stack -->
+        <div class="panel stack-panel" id="stack-explorer">
+          <div class="panel__header">
+            <div>
+              <h2 class="panel__title">End-to-End Hardware–Software Co-Design Stack</h2>
+              <p class="panel__desc">Select any layer to inspect equations, physical constants, and jump to its live simulator.</p>
+            </div>
+            <div class="segmented" role="tablist" aria-label="Discipline perspective">
+              <button class="seg-btn active" data-stack-filter="all">Full Stack</button>
+              <button class="seg-btn" data-stack-filter="ece">ECE Physics</button>
+              <button class="seg-btn" data-stack-filter="cse">CSE Compiler &amp; ML</button>
+            </div>
+          </div>
+          <div class="stack-grid" id="stack-cards"></div>
+          <div class="stack-detail" id="stack-detail"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         2. NANOPHOTONICS & LUMERICAL FDE EXPLORER
+         ================================================================ -->
+    <section id="nanophotonics" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow mono">Layer 01 · Ansys Lumerical MODE (FDE)</div>
+          <h2>Silicon Waveguide Eigenmodes &amp; 3 dB Directional Coupler</h2>
+          <p class="section-sub">
+            Inspect raw 51×51 electromagnetic field tensors extracted from
+            <span class="mono">single_waveguide_500x220.lms</span> and
+            <span class="mono">directional_coupler_50_50.lms</span>. Hover across the waveguide cross-section to probe live 1D field profiles.
+          </p>
+        </div>
+
+        <div class="two-col">
+          <!-- Left: Interactive FDE Field Canvas + Slice Probe -->
+          <div class="panel">
+            <div class="panel__header">
+              <div>
+                <h3 class="panel__title">2D FDE Mode Cross-Section</h3>
+                <p class="panel__desc mono" id="fde-meta-readout">n_eff = 2.3505 · 500 × 220 nm SOI</p>
+              </div>
+              <div class="controls-inline">
+                <select id="fde-mode-select" aria-label="Select FDE field tensor">
+                  <option value="wg_IE">Waveguide |E|² (TE0)</option>
+                  <option value="wg_IH">Waveguide |H|²</option>
+                  <option value="wg_Ey">Waveguide Re(Ey)</option>
+                  <option value="cp_even">Coupler Even Supermode</option>
+                  <option value="cp_odd">Coupler Odd Supermode</option>
+                </select>
+                <label class="check-inline">
+                  <input type="checkbox" id="fde-core-overlay" checked />
+                  <span>Si Core</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="fde-canvas-wrap">
+              <canvas id="fde-canvas" width="480" height="360"></canvas>
+              <div class="fde-probe-readout mono" id="fde-probe-readout">
+                Hover canvas to probe (y, z) field intensity
+              </div>
+            </div>
+
+            <div class="slice-wrap">
+              <div class="slice-label mono">Horizontal Slice |E(y)|² at probed z</div>
+              <canvas id="fde-slice-canvas" width="480" height="110"></canvas>
+            </div>
+          </div>
+
+          <!-- Right: Dispersion & Coupler Gap Interactive Sweep -->
+          <div class="panel">
+            <div class="panel__header">
+              <div>
+                <h3 class="panel__title">Waveguide Dispersion &amp; Coupler Gap Sweeps</h3>
+                <p class="panel__desc">Scrub operating wavelength (1500–1600 nm) to evaluate phase delay &amp; 3 dB split length.</p>
+              </div>
+            </div>
+
+            <div class="slider-bar">
+              <label for="wl-slider" class="mono">
+                Wavelength λ: <strong id="wl-readout" class="text-cyan">1550 nm</strong>
+              </label>
+              <input type="range" id="wl-slider" min="1500" max="1600" step="1" value="1550" />
+            </div>
+
+            <div class="mini-metrics" id="fde-sweep-metrics">
+              <div class="mini-metric">
+                <span class="mini-metric__k mono">n_eff(λ)</span>
+                <span class="mini-metric__v mono text-cyan" id="m-neff">2.3505</span>
+              </div>
+              <div class="mini-metric">
+                <span class="mini-metric__k mono">Group Index n_g</span>
+                <span class="mini-metric__v mono" id="m-ng">4.2107</span>
+              </div>
+              <div class="mini-metric">
+                <span class="mini-metric__k mono">4×4 Chip Latency</span>
+                <span class="mini-metric__v mono text-emerald" id="m-latency">7.0 ps</span>
+              </div>
+              <div class="mini-metric">
+                <span class="mini-metric__k mono">Nominal L_3dB</span>
+                <span class="mini-metric__v mono text-amber" id="m-l3db">34.73 µm</span>
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <div class="chart-title mono">Effective Index n_eff(λ) across Telecom C/L-Band</div>
+              <canvas id="dispersion-canvas" width="520" height="170"></canvas>
+            </div>
+
+            <div class="chart-box">
+              <div class="chart-title mono">Directional Coupler 3 dB &amp; π Coupling Length vs. Gap</div>
+              <canvas id="coupler-gap-canvas" width="520" height="170"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         3. LIVE CLEMENTS SVD COMPILER & INTERCONNECT S-PARAMS
+         ================================================================ -->
+    <section id="clements" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow mono">Layer 02 · Clements SVD Compiler &amp; INTERCONNECT</div>
+          <h2>Live 4×4 Matrix-to-Photonic Mesh Compiler</h2>
+          <p class="section-sub">
+            Edit any weight matrix <span class="mono">W</span> or pick a preset. The browser runs
+            <span class="mono">SVD (W = U Σ V†)</span> and Clements rectangular elimination in real time to synthesize
+            MZI phase shifts (<span class="mono">θ, φ</span>), heater voltages, temperatures, and optical wave propagation.
+          </p>
+        </div>
+
+        <div class="two-col two-col--wide-right">
+          <!-- Left: Matrix Editor + Input Vector + SVD Readout -->
+          <div class="panel">
+            <div class="panel__header">
+              <div>
+                <h3 class="panel__title">Target 4×4 AI Weight Matrix W</h3>
+                <p class="panel__desc">Edit cells directly or load a benchmark preset.</p>
+              </div>
+              <select id="matrix-preset" aria-label="Matrix preset">
+                <option value="trained">Trained Layer (step2)</option>
+                <option value="hadamard">4×4 Hadamard</option>
+                <option value="rotation">Orthogonal Rotation</option>
+                <option value="random">Random Matrix</option>
+              </select>
+            </div>
+
+            <div class="matrix-grid" id="weight-matrix-grid" aria-label="4 by 4 weight matrix inputs"></div>
+
+            <div class="subpanel">
+              <div class="subpanel__title mono">Input Optical Waveguide Amplitudes E_in</div>
+              <div class="channel-sliders" id="input-channel-sliders"></div>
+            </div>
+
+            <div class="subpanel">
+              <div class="subpanel__title mono">SVD Singular Values &amp; VOA Attenuations</div>
+              <div id="svd-summary" class="svd-summary mono"></div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Clements Schematic + MZI Inspector -->
+          <div class="panel">
+            <div class="panel__header">
+              <div>
+                <h3 class="panel__title">Synthesized Clements Mesh U (6 MZIs) &amp; Wave Propagation</h3>
+                <p class="panel__desc">Click any MZI node to inspect its calibrated TiN micro-heater drive state.</p>
+              </div>
+              <div class="mono text-cyan" id="compiler-recon-err">RMSE: 0.00e+0</div>
+            </div>
+
+            <div class="schematic-wrap">
+              <svg id="clements-svg" viewBox="0 0 760 270" class="clements-svg" role="img" aria-label="Interactive 4x4 Clements optical mesh schematic"></svg>
+            </div>
+
+            <div class="mzi-inspector" id="mzi-inspector">
+              <div class="mzi-inspector__hint mono">Select an MZI node above to inspect θ, φ, ΔT (°C), drive voltage (V), and Joule power (mW).</div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table mono" id="mzi-table">
+                <thead>
+                  <tr>
+                    <th>MZI</th>
+                    <th>Layer</th>
+                    <th>Channels</th>
+                    <th>θ (rad)</th>
+                    <th>φ (rad)</th>
+                    <th>V_θ (V)</th>
+                    <th>ΔT_θ (°C)</th>
+                    <th>Power (mW)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Broadband INTERCONNECT S-Parameter Analyzer -->
+        <div class="panel mt-24">
+          <div class="panel__header">
+            <div>
+              <h3 class="panel__title">Broadband C-Band S-Parameter Verification (Touchstone .s4p)</h3>
+              <p class="panel__desc">Real 300-point frequency sweep from <span class="mono">clements_mesh_4x4.s4p</span> (1500–1600 nm).</p>
+            </div>
+            <div class="slider-inline">
+              <label for="sparam-wl-slider" class="mono">
+                Probe λ: <strong id="sparam-wl-val" class="text-cyan">1550 nm</strong>
+              </label>
+              <input type="range" id="sparam-wl-slider" min="0" max="149" value="75" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="chart-box">
+              <div class="chart-title mono">Unitary Matrix Fidelity F(λ) across 1500–1600 nm (C-band ≥ 99.80%)</div>
+              <canvas id="fidelity-canvas" width="560" height="200"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-title mono">|S_ij(λ)|² Optical Power Transmission Matrix at <span id="sparam-matrix-wl">1550 nm</span></div>
+              <div id="sparam-heatmap-grid" class="sparam-grid mono"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         4. 2D PDE THERMAL SOLVER & ITD/TCAT SIMULATOR
+         ================================================================ -->
+    <section id="thermal" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow mono">Layer 03 · 2D Poisson-Helmholtz PDE &amp; Gershgorin Scaling</div>
+          <h2>Thermal Crosstalk Physics, Silicon Validation &amp; ITD/TCAT</h2>
+          <p class="section-sub">
+            Lateral heat diffusion obeys $\nabla \cdot (k_{\text{eff}}\nabla T) - g_{\text{sink}}(T - T_0) = -Q(x,y)$.
+            Explore the validated Scipy Sparse LU solution alongside an interactive multi-scale die simulator up to <span class="mono">16×16</span> (120 MZIs).
+          </p>
+        </div>
+
+        <div class="two-col">
+          <!-- Validated 2D PDE + Milanizadeh 2019 -->
+          <div class="panel">
+            <div class="panel__header">
+              <div>
+                <h3 class="panel__title">Validated 2D Scipy PDE Field &amp; Silicon Benchmark</h3>
+                <p class="panel__desc">100 µm Ti micro-heater on 600 × 400 µm SOI die vs. Milanizadeh et al. (IEEE JSTQE 2019).</p>
+              </div>
+              <span class="badge badge--emerald mono" id="pde-r2-badge">R² = 0.9905</span>
+            </div>
+            <div class="chart-box">
+              <div class="chart-title mono">Continuous 2D Temperature Field T(x, y) — 38,801-Node Finite Element Solution</div>
+              <canvas id="pde-map-canvas" width="520" height="220"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-title mono">Thermal Crosstalk vs. Inter-MZI Pitch (Experimental Silicon vs. 2D PDE)</div>
+              <canvas id="milanizadeh-canvas" width="520" height="185"></canvas>
+            </div>
+          </div>
+
+          <!-- Interactive Multi-Scale Die Simulator -->
+          <div class="panel">
+            <div class="panel__header">
+              <div>
+                <h3 class="panel__title">Interactive Multi-Scale Thermal Die &amp; ITD Simulator</h3>
+                <p class="panel__desc">Tune mesh scale, pitch, and mitigation mode to observe live thermal bleed and κ(H) stability.</p>
+              </div>
+            </div>
+
+            <div class="control-grid">
+              <div class="control-field">
+                <label class="mono" for="thermal-n-select">Mesh Scale N</label>
+                <select id="thermal-n-select">
+                  <option value="4">N = 4 (6 MZIs)</option>
+                  <option value="8">N = 8 (28 MZIs)</option>
+                  <option value="16" selected>N = 16 (120 MZIs)</option>
+                </select>
+              </div>
+              <div class="control-field">
+                <label class="mono" for="thermal-mode-select">Mitigation Mode</label>
+                <select id="thermal-mode-select">
+                  <option value="unaware">Unaware Bleed (H · θ)</option>
+                  <option value="itd" selected>ITD Pre-Inversion (H⁻¹ · θ)</option>
+                  <option value="ideal">Ideal Software (No Bleed)</option>
+                </select>
+              </div>
+              <div class="control-field">
+                <label class="mono" for="pitch-slider">Track Pitch Δy: <strong id="pitch-val">50 µm</strong></label>
+                <input type="range" id="pitch-slider" min="25" max="125" step="5" value="50" />
+              </div>
+              <div class="control-field">
+                <label class="mono" for="lth-slider">Diffusion L_th: <strong id="lth-val">41.5 µm</strong></label>
+                <input type="range" id="lth-slider" min="20" max="80" step="0.5" value="41.5" />
+              </div>
+            </div>
+
+            <div class="mini-metrics">
+              <div class="mini-metric">
+                <span class="mini-metric__k mono">MZI Count (M)</span>
+                <span class="mini-metric__v mono" id="th-mzi-count">120</span>
+              </div>
+              <div class="mini-metric">
+                <span class="mini-metric__k mono">Condition κ(H)</span>
+                <span class="mini-metric__v mono text-cyan" id="th-cond">1.43</span>
+              </div>
+              <div class="mini-metric">
+                <span class="mini-metric__k mono">Gershgorin Σ|H_ij|</span>
+                <span class="mini-metric__v mono text-emerald" id="th-gershgorin">&lt; 0.45</span>
+              </div>
+              <div class="mini-metric">
+                <span class="mini-metric__k mono">Phase RMSE (rad)</span>
+                <span class="mini-metric__v mono text-amber" id="th-phase-err">0.000</span>
+              </div>
+            </div>
+
+            <div class="two-col mt-12">
+              <div class="chart-box">
+                <div class="chart-title mono">Live Die Thermal Field T(x,y)</div>
+                <canvas id="live-die-canvas" width="320" height="190"></canvas>
+              </div>
+              <div class="chart-box">
+                <div class="chart-title mono">Coupling Matrix H (M × M)</div>
+                <canvas id="h-matrix-canvas" width="220" height="190"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         5. INTERACTIVE OPTICAL MNIST SANDBOX & BENCHMARKS
+         ================================================================ -->
+    <section id="mnist" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow mono">Layer 04 · PyTorch Differentiable Photonic Engine</div>
+          <h2>Live All-Optical MNIST Inference Sandbox</h2>
+          <p class="section-sub">
+            Select a real MNIST test digit or draw your own on the 28×28 pad. Your input is PCA-projected into optical
+            waveguide amplitudes and propagated through trained <span class="mono">U → Σ → V†</span> meshes right in your browser.
+          </p>
+        </div>
+
+        <div class="two-col two-col--mnist">
+          <!-- Left: Digit Picker & Drawpad -->
+          <div class="panel">
+            <div class="panel__header">
+              <div>
+                <h3 class="panel__title">Optical Input Encoder (28×28 → PCA)</h3>
+                <p class="panel__desc">Draw a digit or click a test sample below.</p>
+              </div>
+              <button class="btn btn--ghost btn--sm" id="clear-drawpad">Clear Pad</button>
+            </div>
+
+            <div class="drawpad-row">
+              <canvas id="mnist-drawpad" width="196" height="196" class="drawpad-canvas"></canvas>
+              <div class="drawpad-controls">
+                <div class="control-field">
+                  <label class="mono" for="mnist-scale-select">Optical Mesh Scale</label>
+                  <select id="mnist-scale-select">
+                    <option value="16" selected>16×16 Mesh (10 Classes · 120 MZIs)</option>
+                    <option value="4">4×4 Mesh (4 Classes: 0–3 · 6 MZIs)</option>
+                  </select>
+                </div>
+                <div class="control-field">
+                  <label class="mono" for="mnist-noise-slider">Thermal Jitter σ_φ: <strong id="mnist-noise-val">0.035 rad</strong></label>
+                  <input type="range" id="mnist-noise-slider" min="0" max="0.12" step="0.005" value="0.035" />
+                </div>
+                <div class="sample-strip-label mono">Real MNIST Test Samples:</div>
+                <div class="sample-strip" id="mnist-samples"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live 4-Mode Comparison -->
+          <div class="panel">
+            <div class="panel__header">
+              <div>
+                <h3 class="panel__title">Photodetector Output |E_out|² Across Deployment Modes</h3>
+                <p class="panel__desc">Compare Ideal Software vs. Unaware Thermal Crash vs. ITD &amp; TCAT.</p>
+              </div>
+            </div>
+            <div class="inference-modes-grid" id="mnist-inference-results"></div>
+          </div>
+        </div>
+
+        <!-- Benchmark Comparison & Figures Gallery -->
+        <div class="panel mt-24">
+          <div class="panel__header">
+            <div>
+              <h3 class="panel__title">Benchmark Summary &amp; Publication Figures</h3>
+              <p class="panel__desc">Measured accuracy across 4-class and full 10-class optical MNIST benchmarks. Click any figure to expand.</p>
+            </div>
+          </div>
+          <div class="benchmark-bars" id="benchmark-bars"></div>
+          <div class="figures-grid" id="figures-gallery"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         6. TEAM, OWNERSHIP SPLIT & CITATION
+         ================================================================ -->
+    <section id="authors" class="section section--compact">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow mono">Interdisciplinary Co-Design · CSE + ECE</div>
+          <h2>Authors, Engineering Ownership &amp; Reproducibility</h2>
+        </div>
+
+        <div class="two-col">
+          <div class="panel author-card">
+            <div class="author-card__role mono text-cyan">Computer Science &amp; Engineering (CSE)</div>
+            <h3>Akshay Kumar Hudedmani</h3>
+            <p>
+              Architected the Clements SVD optical compiler (<span class="mono">step2</span>), differentiable PyTorch
+              photonic forward/backward engine (<span class="mono">step3</span>, <span class="mono">step6</span>),
+              Inverse Thermal Decoupling (ITD) pre-inversion, and Thermal Crosstalk-Aware Training (TCAT) at 120-MZI scale.
+            </p>
+            <div class="author-card__links">
+              <a class="btn btn--ghost btn--sm" href="https://github.com/akshaykumarhudedmani" target="_blank" rel="noopener">GitHub Profile</a>
+              <a class="btn btn--ghost btn--sm" href="https://github.com/akshaykumarhudedmani/photonic-neural-network/tree/main/src" target="_blank" rel="noopener">View src/ Pipeline</a>
+            </div>
+          </div>
+
+          <div class="panel author-card">
+            <div class="author-card__role mono text-amber">Electronics &amp; Communication Engineering (ECE)</div>
+            <h3>Taniya Sana</h3>
+            <p>
+              Modeled SOI 220 nm strip waveguides &amp; 3 dB directional coupler supermodes in Ansys Lumerical MODE
+              (<span class="mono">step1</span>), synthesized the 4×4 INTERCONNECT circuit &amp; Touchstone S-parameters
+              (<span class="mono">step5</span>), and formulated the 2D Poisson-Helmholtz heat diffusion PDE solver.
+            </p>
+            <div class="author-card__links">
+              <a class="btn btn--ghost btn--sm" href="https://github.com/tanyasana" target="_blank" rel="noopener">GitHub Profile</a>
+              <a class="btn btn--ghost btn--sm" href="https://github.com/akshaykumarhudedmani/photonic-neural-network/tree/main/lumerical" target="_blank" rel="noopener">View lumerical/ CAD</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel mt-24 bibtex-panel">
+          <div class="panel__header">
+            <div>
+              <h3 class="panel__title">Citation &amp; MIT Open-Source Artifacts</h3>
+              <p class="panel__desc">All Lumerical models, Touchstone S-parameters, and PyTorch benchmarks are open-sourced under MIT.</p>
+            </div>
+            <button class="btn btn--secondary btn--sm" id="copy-bibtex">Copy BibTeX</button>
+          </div>
+          <pre class="bibtex-pre mono" id="bibtex-code">@article{hudedmani_sana_2026_photonic,
+  author    = {Akshay Kumar Hudedmani and Taniya Sana},
+  title     = {Thermal Crosstalk-Aware Co-Design and Scalable Unitary Meshes for Silicon Photonic Neural Processors},
+  journal   = {GitHub Repository},
+  year      = {2026},
+  url       = {https://github.com/akshaykumarhudedmani/photonic-neural-network}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner mono">
+      <span>Silicon Photonic Neural Processor Co-Design · MIT License</span>
+      <span>Built from real Lumerical FDE, INTERCONNECT, Scipy PDE &amp; PyTorch artifacts</span>
+    </div>
+  </footer>
+
+  <!-- Publication Figure Lightbox -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Figure preview">
+    <button class="lightbox__close" id="lightbox-close" aria-label="Close figure preview">×</button>
+    <img id="lightbox-img" src="" alt="Publication figure preview" />
+    <div class="lightbox__caption mono" id="lightbox-caption"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

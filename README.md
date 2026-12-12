@@ -7,6 +7,7 @@
 [![Optical Latency](https://img.shields.io/badge/Latency-7.0%20ps-brightgreen.svg)]()
 [![Energy Efficiency](https://img.shields.io/badge/Energy-%3C0.85%20fJ%2FMAC-success.svg)]()
 [![Experimental Validation](https://img.shields.io/badge/Milanizadeh%20et%20al.%202019-R%5E2%20%3D%200.9905-success.svg)]()
+[![Live Workbench](https://img.shields.io/badge/Interactive%20Workbench-GitHub%20Pages-0ea5e9.svg)](https://akshaykumarhudedmani.github.io/photonic-neural-network/)
 
 > ### 👥 Interdisciplinary Project Authors & Engineering Synergy
 > * **Akshay Kumar Hudedmani** ([@akshaykumarhudedmani](https://github.com/akshaykumarhudedmani)) — **Computer Science & Engineering (CSE Student)**  
@@ -139,7 +140,7 @@ This forces the optimizer to settle into loss valleys whose eigenvectors align w
 ### Figure 1: Waveguide FDE Eigenmode & Dispersion Analysis
 *Extracted from Ansys Lumerical MODE (`single_waveguide_500x220.lms`)*
 
-![Waveguide FDE Mode Profile and Dispersion](SOFTWARE_SCREENSHOTS_AND_OUTPUTS/01_waveguide_fde_mode_profile.png)
+![Waveguide FDE Mode Profile and Dispersion](figures/01_waveguide_fde_mode_profile.png)
 
 * **(a) CAD Cross-Section**: Physical Silicon-on-Insulator (SOI) strip core ($500 \times 220\text{ nm}$) on $\text{SiO}_2$ substrate.
 * **(b) Fundamental TE Mode ($|E|^2$)**: Confinement factor $\Gamma > 85\%$ at $\lambda = 1550\text{ nm}$, yielding $n_{\text{eff}} = 2.3505$.
@@ -150,7 +151,7 @@ This forces the optimizer to settle into loss valleys whose eigenvectors align w
 ### Figure 2: Directional Coupler Supermodes & 3 dB Coupling Length
 *Extracted from Ansys Lumerical MODE (`directional_coupler_50_50.lms`)*
 
-![Directional Coupler Supermodes](SOFTWARE_SCREENSHOTS_AND_OUTPUTS/02_directional_coupler_supermodes.png)
+![Directional Coupler Supermodes](figures/02_directional_coupler_supermodes.png)
 
 * **(a) Symmetric Even Supermode**: $n_{\text{even}} = 2.37120$, in-phase field coupling in the center gap ($200\text{ nm}$).
 * **(b) Anti-Symmetric Odd Supermode**: $n_{\text{odd}} = 2.36004$, $180^\circ$ out-of-phase with an electric field null.
@@ -161,7 +162,7 @@ This forces the optimizer to settle into loss valleys whose eigenvectors align w
 ### Figure 3: Clements 4-Channel Photonic Circuit Schematic
 *Synthesized via Optical Architecture Compiler & INTERCONNECT Project (`clements_mesh_4x4.icp`)*
 
-![Clements Photonic Circuit Schematic](SOFTWARE_SCREENSHOTS_AND_OUTPUTS/03_interconnect_circuit_schematic.png)
+![Clements Photonic Circuit Schematic](figures/03_interconnect_circuit_schematic.png)
 
 * **4-Channel Clements Mesh**: 6 MZIs arranged in 4 interleaved layers implementing universal unitary matrix multiplication.
 * **Calibrated Micro-Heaters**: Real-time phase shift angles $\theta$, electrical drive voltages ($V$), and thermal deltas ($\Delta T$).
@@ -172,7 +173,7 @@ This forces the optimizer to settle into loss valleys whose eigenvectors align w
 ### Figure 4: INTERCONNECT Transmission Spectra & Matrix Fidelity
 *Simulated via Ansys Lumerical INTERCONNECT Engine*
 
-![INTERCONNECT Circuit Transmission Spectra](SOFTWARE_SCREENSHOTS_AND_OUTPUTS/04_interconnect_transmission_spectra.png)
+![INTERCONNECT Circuit Transmission Spectra](figures/04_interconnect_transmission_spectra.png)
 
 * **Power Transmission ($|S_{ij}|^2$)**: Multi-channel optical transmission from $1500\text{ nm}$ to $1600\text{ nm}$.
 * **Broadband Matrix Fidelity**: Maintains **$> 99.8\%$ fidelity across the C-band** ($1530 - 1570\text{ nm}$), confirming robust optical computing performance without recalibration across ambient thermal shifts.
@@ -180,9 +181,9 @@ This forces the optimizer to settle into loss valleys whose eigenvectors align w
 ---
 
 ### Figure 5: Pure Optical MNIST Digit Classification Benchmark
-*Generated via PyTorch Differentiable Photonic Engine (`step6_mnist_photonic_benchmark.py`)*
+*Generated via PyTorch Differentiable Photonic Engine (`src/step6_mnist_photonic_benchmark.py`)*
 
-![MNIST Photonic Neural Network Benchmarks](SOFTWARE_SCREENSHOTS_AND_OUTPUTS/05_mnist_photonic_neural_network_benchmarks.png)
+![MNIST Photonic Neural Network Benchmarks](figures/05_mnist_photonic_neural_network_benchmarks.png)
 
 * **Panel 1**: Sample MNIST digits ('0', '1', '2', '3') encoded into 4 waveguide optical carrier amplitudes $|E_k|$.
 * **Panels 2 & 3**: Convergence of training loss and test accuracy comparing ideal software vs. HAT.
@@ -193,9 +194,9 @@ This forces the optimizer to settle into loss valleys whose eigenvectors align w
 ---
 
 ### Figure 6: Upgraded 2D PDE Heat Solver, Silicon Validation, & Scalability ($N=4 \to 16$)
-*Generated via Thermal Co-Design Engine (`step7_thermal_crosstalk_mitigation.py`)*
+*Generated via Thermal Co-Design Engine (`src/step7_thermal_crosstalk_mitigation.py`)*
 
-![Thermal Crosstalk Mitigation Benchmark](SOFTWARE_SCREENSHOTS_AND_OUTPUTS/06_thermal_crosstalk_mitigation.png)
+![Thermal Crosstalk Mitigation Benchmark](figures/06_thermal_crosstalk_mitigation.png)
 
 * **(a) 2D Finite-Element Heat Diffusion**: Continuous temperature field $T(x,y)$ computed on $38,801$ nodes across $100\ \mu\text{m}$ heater strips.
 * **(b) Experimental Validation vs. Silicon**: Numerical PDE solver reproduces measured experimental data from **Milanizadeh et al. (*IEEE JSTQE* 2019)** with **$R^2 = 0.9905$**.
@@ -208,53 +209,54 @@ This forces the optimizer to settle into loss valleys whose eigenvectors align w
 
 ```
 photonic-neural-network/
-├── EXPORTED_PROJECT_DATA/            # Universal self-contained data archive (Zero-License)
-│   ├── clements_mesh_4x4.s4p         # 4-Port Touchstone S-parameter file (ADS / Cadence / Python)
-│   ├── raw_fde_waveguide_fields.npz  # Raw 2D E/H electromagnetic field matrices
-│   ├── raw_coupler_supermode_fields.npz # Raw supermode field tensors
-│   ├── hardware_database.json        # Calibrated foundry parameters (w, h, neff, ng, loss, dn/dT)
-│   ├── hardware_specs.json           # Extracted core specifications
-│   ├── compiled_optical_layer.json   # Clements MZI angles (theta, phi) & heater voltages
-│   ├── interconnect_sparams.json     # S-parameters across 1500 - 1600 nm
-│   ├── mnist_benchmark_results.json  # Full numerical accuracy, latency, and energy metrics
-│   ├── thermal_crosstalk_benchmark_results.json # 2D PDE parameters, R^2 score, and scaling metrics
-│   ├── waveguide_dispersion_sweep.csv# Wavelength sweep dispersion table
-│   ├── coupler_gap_sweep.csv         # Supermode gap sweep table
-│   ├── single_waveguide_500x220.lms  # Native Lumerical MODE FDE model (Si 500x220nm strip)
-│   ├── directional_coupler_50_50.lms # Native Lumerical MODE 3dB coupler supermode model
-│   ├── clements_mesh_4x4.icp         # Native Lumerical INTERCONNECT 4x4 circuit project
-│   └── build_interconnect_mesh.lsf   # Lumerical script to auto-generate circuit
-├── SOFTWARE_SCREENSHOTS_AND_OUTPUTS/ # High-resolution publication figures (300+ DPI)
+├── docs/                                 # Interactive GitHub Pages Workbench (Zero-Build)
+│   ├── index.html
+│   ├── styles/main.css
+│   ├── js/                               # In-browser Clements SVD, Thermal PDE & Optical MNIST engines
+│   └── assets/                           # Exported JSON field/S-param/PDE bundles & publication figures
+├── src/                                  # Core Python pipeline & analysis scripts
+│   ├── __init__.py
+│   ├── paths.py                          # Portable project path definitions
+│   ├── step1_hardware_sweeps.py          # MODE Solutions FDE dispersion & gap characterization
+│   ├── step2_clements_compiler.py        # Clements SVD decomposition & MZI angle synthesis
+│   ├── step3_photonic_neural_network.py  # PyTorch optical forward pass & noise simulation
+│   ├── step4_generate_visualizations.py  # Scientific plotting & telemetry dashboard
+│   ├── step5_interconnect_circuit.py     # INTERCONNECT automation & S-parameter extraction
+│   ├── step6_mnist_photonic_benchmark.py # End-to-end Pure Optical MNIST benchmark & HAT training
+│   ├── step7_thermal_crosstalk_mitigation.py # 2D PDE Heat Solver, Mesh Scaler (N=4..16), & TCAT/ITD
+│   ├── generate_figures.py               # Publication figure generator
+│   ├── export_touchstone.py              # Touchstone (.s4p) S-parameter exporter
+│   └── build_web_bundle.py               # Exports JSON bundles for docs/ interactive workbench
+├── lumerical/                            # Ansys Lumerical MODE & INTERCONNECT models & scripts
+│   ├── single_waveguide_500x220.lms      # Base single-waveguide cross-section CAD
+│   ├── directional_coupler_50_50.lms     # 3dB directional coupler CAD
+│   ├── clements_mesh_4x4.icp             # 4-channel Clements optical mesh circuit
+│   ├── build_interconnect_mesh.lsf       # Lumerical script to auto-generate circuit
+│   └── run_fde_characterization.lsf      # FDE characterization script
+├── data/                                 # Hardware characterization, S-parameters, & benchmarks
+│   ├── clements_mesh_4x4.s4p             # 4-port Touchstone S-parameter dataset
+│   ├── raw_fde_waveguide_fields.npz      # Raw 2D E/H electromagnetic field matrices
+│   ├── raw_coupler_supermode_fields.npz  # Raw supermode field tensors
+│   ├── hardware_database.json            # Calibrated foundry parameters (w, h, neff, ng, loss, dn/dT)
+│   ├── hardware_specs.json               # Extracted core specifications
+│   ├── compiled_optical_layer.json       # Clements MZI angles (theta, phi) & heater voltages
+│   ├── interconnect_sparams.json         # S-parameters and matrix fidelity (1500 - 1600 nm)
+│   ├── waveguide_dispersion_sweep.csv    # Dispersion sweep table
+│   ├── coupler_gap_sweep.csv             # Coupler gap sweep table
+│   ├── training_results.json             # PyTorch MZI training metrics
+│   ├── mnist_benchmark_results.json      # MNIST benchmark numbers
+│   └── thermal_crosstalk_benchmark_results.json # 2D PDE parameters, R^2 score, and scaling metrics
+├── figures/                              # High-resolution publication figures (300+ DPI)
 │   ├── 01_waveguide_fde_mode_profile.png
 │   ├── 02_directional_coupler_supermodes.png
 │   ├── 03_interconnect_circuit_schematic.png
 │   ├── 04_interconnect_transmission_spectra.png
 │   ├── 05_mnist_photonic_neural_network_benchmarks.png
-│   └── 06_thermal_crosstalk_mitigation.png
-├── single_waveguide_500x220.lms      # Base single-waveguide cross-section CAD
-├── directional_coupler_50_50.lms     # 3dB directional coupler CAD
-├── clements_mesh_4x4.icp             # 4-channel Clements optical mesh circuit
-├── clements_mesh_4x4.s4p             # 4-port Touchstone S-parameter dataset
-├── waveguide_dispersion_sweep.csv    # Dispersion sweep table
-├── coupler_gap_sweep.csv             # Coupler gap sweep table
-├── hardware_database.json            # Calibrated physical specifications
-├── hardware_specs.json               # Extracted hardware properties
-├── compiled_optical_layer.json       # Clements compiled MZI angles & heater voltages
-├── interconnect_sparams.json         # S-parameters and matrix fidelity
-├── mnist_benchmark_results.json      # MNIST benchmark numbers
-├── thermal_crosstalk_benchmark_results.json # Upgraded PDE solver and scaling metrics
-├── step1_hardware_sweeps.py          # MODE Solutions FDE dispersion & gap characterization
-├── step2_clements_compiler.py        # Clements SVD decomposition & MZI angle synthesis
-├── step3_photonic_neural_network.py  # PyTorch optical forward pass & noise simulation
-├── step4_generate_visualizations.py  # Scientific plotting & telemetry dashboard
-├── step5_interconnect_circuit.py     # INTERCONNECT automation & S-parameter extraction
-├── step6_mnist_photonic_benchmark.py # End-to-end Pure Optical MNIST benchmark & HAT training
-├── step7_thermal_crosstalk_mitigation.py # 2D PDE Heat Solver, Mesh Scaler (N=4..16), and TCAT/ITD
-├── generate_software_outputs_and_screenshots.py # Master figure generator
-├── export_all_project_data.py        # Project archiving & Touchstone S4P exporter
-├── requirements.txt                  # Python dependencies
-├── LICENSE                           # MIT License
-└── README.md                         # Project documentation
+│   ├── 06_thermal_crosstalk_mitigation.png
+│   └── raw_cad_waveguide.png
+├── requirements.txt                      # Python dependencies
+├── LICENSE                               # MIT License
+└── README.md                             # Project documentation
 ```
 
 ---
@@ -275,12 +277,12 @@ pip install -r requirements.txt
 ### 3. Run the 2D PDE Heat Solver & Multi-Scale Benchmark (N=4, 8, 16)
 Solves continuous thermal diffusion on 38,801 nodes, validates against Milanizadeh et al. 2019, and benchmarks 120-MZI scalability on MNIST:
 ```bash
-python step7_thermal_crosstalk_mitigation.py
+python src/step7_thermal_crosstalk_mitigation.py
 ```
 
 ### 4. Run the Pure Photonic AI Baseline (MIT Paradigm)
 ```bash
-python step6_mnist_photonic_benchmark.py
+python src/step6_mnist_photonic_benchmark.py
 ```
 
 ### 5. Inspect Hardware Data & S-Parameters in Python (No License Needed)
@@ -289,15 +291,21 @@ import numpy as np
 import json
 
 # Load raw electromagnetic field matrices
-fde_data = np.load('EXPORTED_PROJECT_DATA/raw_fde_waveguide_fields.npz')
+fde_data = np.load('data/raw_fde_waveguide_fields.npz')
 print("FDE Effective Index:", fde_data['neff'])
 print("E-field Matrix Shape:", fde_data['E'].shape)
 
 # Load compiled optical chip configuration
-with open('EXPORTED_PROJECT_DATA/compiled_optical_layer.json') as f:
+with open('data/compiled_optical_layer.json') as f:
     chip = json.load(f)
 print("Mesh Architecture:", chip['architecture'])
 print("MZI 1 Heater Voltage:", chip['mzi_elements'][0]['v_theta'], "V")
+```
+
+### 6. Launch the Interactive Web Workbench Locally
+```bash
+python -m http.server -d docs 8000
+# Open http://localhost:8000
 ```
 
 ---
